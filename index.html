@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Express Banking System – A secure, data-structure-powered banking application for managing accounts, transfers, and transactions." />
+  <title>Express Banking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── SPLASH / LOGIN SCREEN ─── -->
+  <div id="splash-screen">
+    <div class="splash-bg"></div>
+    <div class="splash-content">
+      <div class="bank-logo">
+        <div class="logo-icon">₹</div>
+        <div class="logo-text">
+          <span class="logo-name">Express</span>
+          <span class="logo-sub">Banking System</span>
+        </div>
+      </div>
+      <p class="splash-tagline">Secure · Smart · Swift</p>
+
+      <div class="login-card" id="login-panel">
+        <h2>Welcome Back</h2>
+        <p class="sub">Sign in to your account</p>
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="login-user" placeholder="admin / customer" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="Enter password" />
+        </div>
+        <div class="login-roles">
+          <button class="role-btn active" onclick="setRole('admin')">🏦 Admin</button>
+          <button class="role-btn" onclick="setRole('customer')">👤 Customer</button>
+        </div>
+        <button class="btn-primary" id="login-btn" onclick="handleLogin()">Sign In</button>
+        <p class="login-hint" id="login-hint"></p>
+        <div class="demo-creds">
+          <span>Demo → Admin: <b>admin / admin123</b>&nbsp;&nbsp;|&nbsp;&nbsp;Customer: <b>customer / cust123</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MAIN APP ─── -->
+  <div id="app" class="hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon sm">₹</div>
+        <span>Express Bank</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+          <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" onclick="showPage('accounts')" id="nav-accounts">
+          <span class="nav-icon">👥</span><span class="nav-label">Accounts</span>
+        </a>
+        <a class="nav-item" onclick="showPage('transfer')" id="nav-transfer">
+          <span class="nav-icon">💸</span><span class="nav-label">Transfer</span>
+        </a>
+        <a class="nav-item" onclick="showPage('transactions')" id="nav-transactions">
+          <span class="nav-icon">📋</span><span class="nav-label">Transactions</span>
+        </a>
+        <a class="nav-item" onclick="showPage('search')" id="nav-search">
+          <span class="nav-icon">🔍</span><span class="nav-label">Search</span>
+        </a>
+        <a class="nav-item" onclick="showPage('ds-info')" id="nav-ds-info">
+          <span class="nav-icon">🧩</span><span class="nav-label">DS Explorer</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="s-avatar">A</div>
+          <div>
+            <div class="user-name" id="s-name">Admin</div>
+            <div class="user-role" id="s-role">Administrator</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">⏻</button>
+      </div>
+    </aside>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="notif-bell" onclick="toggleNotifications()">
+          🔔 <span class="badge" id="notif-badge">0</span>
+        </div>
+        <div class="topbar-user" id="topbar-user">Admin</div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION PANEL -->
+    <div class="notif-panel hidden" id="notif-panel">
+      <div class="notif-header">Notifications</div>
+      <div id="notif-list"><p class="empty-msg">No notifications yet.</p></div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ── DASHBOARD ── -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <div class="date-chip" id="dash-date"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="--accent:#f59e0b">
+            <div class="stat-icon">🏦</div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-accounts">0</div>
+              <div class="stat-label">Total Accounts</div>
+            </div>
+          </div>
+          <div class="stat-card" style="--accent:#10b981">
+            <div class="stat-icon">💰</div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-balance">₹0</div>
+              <div class="stat-label">Total Deposits</div>
+            </div>
+          </div>
+          <div class="stat-card" style="--accent:#6366f1">
+            <div class="stat-icon">🔄</div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-transfers">0</div>
+              <div class="stat-label">Transfers Today</div>
+            </div>
+          </div>
+          <div class="stat-card" style="--accent:#f43f5e">
+            <div class="stat-icon">📝</div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-txns">0</div>
+              <div class="stat-label">Total Transactions</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick action buttons -->
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="showPage('accounts')">➕ New Account</button>
+          <button class="qa-btn" onclick="showPage('transfer')">💸 Transfer Money</button>
+          <button class="qa-btn" onclick="showPage('transactions')">📋 All Transactions</button>
+          <button class="qa-btn" onclick="showPage('search')">🔍 Search Account</button>
+        </div>
+
+        <!-- Recent transactions carousel -->
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Recent Transactions</h3>
+            <a class="see-all" onclick="showPage('transactions')">See All →</a>
+          </div>
+          <div id="dash-recent-txns"><p class="empty-msg">No transactions yet.</p></div>
+        </div>
+
+        <!-- Top accounts -->
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Account Overview</h3>
+          </div>
+          <div id="dash-accounts"><p class="empty-msg">No accounts created yet.</p></div>
+        </div>
+      </section>
+
+      <!-- ── ACCOUNTS ── -->
+      <section class="page" id="page-accounts">
+        <div class="page-header">
+          <h1>Account Management</h1>
+        </div>
+
+        <div class="two-col">
+          <!-- Create Account Form -->
+          <div class="section-card">
+            <h3>Create New Account</h3>
+            <div class="form-grid">
+              <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="acc-name" placeholder="e.g. Owais Khan" />
+              </div>
+              <div class="input-group">
+                <label>Account Type</label>
+                <select id="acc-type">
+                  <option value="Savings">Savings</option>
+                  <option value="Current">Current</option>
+                  <option value="Fixed Deposit">Fixed Deposit</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>Initial Deposit (₹)</label>
+                <input type="number" id="acc-deposit" placeholder="Minimum ₹500" min="500" />
+              </div>
+              <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="text" id="acc-mobile" placeholder="10-digit number" maxlength="10" />
+              </div>
+              <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="acc-email" placeholder="example@email.com" />
+              </div>
+              <div class="input-group">
+                <label>City</label>
+                <input type="text" id="acc-city" placeholder="e.g. Mumbai" />
+              </div>
+            </div>
+            <button class="btn-primary full-w" onclick="createAccount()">Create Account</button>
+            <div id="acc-msg" class="form-msg"></div>
+          </div>
+
+          <!-- Deposit / Withdraw -->
+          <div class="section-card">
+            <h3>Deposit / Withdraw</h3>
+            <div class="form-grid">
+              <div class="input-group">
+                <label>Account Number</label>
+                <input type="text" id="dw-accno" placeholder="e.g. EXP00001" />
+              </div>
+              <div class="input-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="dw-amount" placeholder="Enter amount" min="1" />
+              </div>
+              <div class="input-group">
+                <label>Remark</label>
+                <input type="text" id="dw-note" placeholder="Optional remark" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn-success" onclick="depositWithdraw('deposit')">⬆ Deposit</button>
+              <button class="btn-danger" onclick="depositWithdraw('withdraw')">⬇ Withdraw</button>
+            </div>
+            <div id="dw-msg" class="form-msg"></div>
+
+            <hr class="divider" />
+            <h3>Close Account</h3>
+            <div class="input-group">
+              <label>Account Number</label>
+              <input type="text" id="close-accno" placeholder="e.g. EXP00001" />
+            </div>
+            <button class="btn-danger full-w" onclick="closeAccount()">🗑 Close Account</button>
+            <div id="close-msg" class="form-msg"></div>
+          </div>
+        </div>
+
+        <!-- All Accounts Table -->
+        <div class="section-card">
+          <div class="section-header">
+            <h3>All Accounts</h3>
+            <input type="text" id="acc-filter" placeholder="Filter by name / acc no…" oninput="renderAccountsTable()" style="width:220px" />
+          </div>
+          <div class="table-wrap">
+            <table id="accounts-table">
+              <thead>
+                <tr>
+                  <th onclick="sortAccounts('accNo')">Acc No ⇅</th>
+                  <th onclick="sortAccounts('name')">Name ⇅</th>
+                  <th>Type</th>
+                  <th onclick="sortAccounts('balance')">Balance ⇅</th>
+                  <th>Mobile</th>
+                  <th>City</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── TRANSFER ── -->
+      <section class="page" id="page-transfer">
+        <div class="page-header">
+          <h1>Money Transfer</h1>
+        </div>
+
+        <div class="two-col">
+          <div class="section-card">
+            <h3>Initiate Transfer</h3>
+            <div class="form-grid">
+              <div class="input-group">
+                <label>From Account</label>
+                <input type="text" id="tr-from" placeholder="e.g. EXP00001" oninput="previewAccount('tr-from','tr-from-preview')" />
+                <div class="acc-preview" id="tr-from-preview"></div>
+              </div>
+              <div class="input-group">
+                <label>To Account</label>
+                <input type="text" id="tr-to" placeholder="e.g. EXP00002" oninput="previewAccount('tr-to','tr-to-preview')" />
+                <div class="acc-preview" id="tr-to-preview"></div>
+              </div>
+              <div class="input-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="tr-amount" placeholder="Enter amount" min="1" />
+              </div>
+              <div class="input-group">
+                <label>Remark</label>
+                <input type="text" id="tr-note" placeholder="Reason for transfer" />
+              </div>
+            </div>
+            <button class="btn-primary full-w" onclick="initiateTransfer()">🚀 Transfer Now</button>
+            <div id="tr-msg" class="form-msg"></div>
+          </div>
+
+          <!-- Transfer Queue / Pending -->
+          <div class="section-card">
+            <h3>⏳ Pending Queue</h3>
+            <p class="dim">Transfers are queued (FIFO) and processed in order.</p>
+            <div id="pending-queue"><p class="empty-msg">Queue is empty.</p></div>
+            <button class="btn-primary full-w mt" onclick="processQueue()">▶ Process Next in Queue</button>
+            <div id="queue-msg" class="form-msg"></div>
+
+            <hr class="divider"/>
+            <h3>↩ Undo Last Transaction</h3>
+            <p class="dim">Uses a <b>Stack</b> to reverse the last operation.</p>
+            <button class="btn-warning full-w" onclick="undoLastTransaction()">↩ Undo</button>
+            <div id="undo-msg" class="form-msg"></div>
+          </div>
+        </div>
+
+        <!-- Transfer History -->
+        <div class="section-card">
+          <div class="section-header"><h3>Transfer History</h3></div>
+          <div id="transfer-history"><p class="empty-msg">No transfers yet.</p></div>
+        </div>
+      </section>
+
+      <!-- ── TRANSACTIONS ── -->
+      <section class="page" id="page-transactions">
+        <div class="page-header">
+          <h1>Transaction History</h1>
+        </div>
+        <div class="section-card">
+          <div class="section-header">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <input type="text" id="txn-filter-acc" placeholder="Filter by account…" oninput="renderTransactions()" style="width:180px"/>
+              <select id="txn-filter-type" onchange="renderTransactions()">
+                <option value="">All Types</option>
+                <option value="Deposit">Deposit</option>
+                <option value="Withdrawal">Withdrawal</option>
+                <option value="Transfer">Transfer</option>
+              </select>
+              <button class="qa-btn sm" onclick="sortTransactions()">Sort by Date ⇅</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="txn-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date & Time</th>
+                  <th>Account</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Balance After</th>
+                  <th>Remark</th>
+                </tr>
+              </thead>
+              <tbody id="txn-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SEARCH ── -->
+      <section class="page" id="page-search">
+        <div class="page-header">
+          <h1>Search & Analytics</h1>
+        </div>
+        <div class="section-card">
+          <h3>🔍 Binary Search – Find Account</h3>
+          <p class="dim">Accounts are stored in a <b>BST</b>. Binary search is used for O(log n) lookup.</p>
+          <div class="input-group" style="max-width:400px">
+            <label>Account Number</label>
+            <input type="text" id="search-accno" placeholder="e.g. EXP00003" />
+          </div>
+          <button class="btn-primary" onclick="searchAccount()">Search</button>
+          <div id="search-result" class="search-result-box hidden"></div>
+        </div>
+
+        <div class="section-card">
+          <h3>📊 Sort Accounts</h3>
+          <p class="dim">Uses <b>Merge Sort</b> algorithm to sort accounts.</p>
+          <div class="btn-row">
+            <button class="qa-btn" onclick="sortAndShowAccounts('balance','desc')">Sort by Balance ↓</button>
+            <button class="qa-btn" onclick="sortAndShowAccounts('balance','asc')">Sort by Balance ↑</button>
+            <button class="qa-btn" onclick="sortAndShowAccounts('name','asc')">Sort by Name A-Z</button>
+          </div>
+          <div id="sorted-accounts" class="mt"></div>
+        </div>
+
+        <div class="section-card">
+          <h3>📈 Account Analytics</h3>
+          <div id="analytics-panel" class="analytics-grid"></div>
+        </div>
+      </section>
+
+      <!-- ── DS EXPLORER ── -->
+      <section class="page" id="page-ds-info">
+        <div class="page-header">
+          <h1>Data Structure Explorer</h1>
+        </div>
+
+        <div class="ds-cards-grid">
+          <div class="ds-card" style="--c:#f59e0b">
+            <div class="ds-icon">🔗</div>
+            <h3>Linked List</h3>
+            <p>Stores transaction history as a <b>Singly Linked List</b>. Each node holds transaction data and a pointer to the next.</p>
+            <div class="ds-visual" id="ll-visual"></div>
+            <div class="ds-ops">
+              <span class="op-tag">Insert at Head</span>
+              <span class="op-tag">Traverse O(n)</span>
+            </div>
+          </div>
+
+          <div class="ds-card" style="--c:#6366f1">
+            <div class="ds-icon">🥞</div>
+            <h3>Stack (Undo)</h3>
+            <p>Every transaction is pushed onto a <b>Stack</b>. The undo feature pops the last action.</p>
+            <div class="ds-visual" id="stack-visual"></div>
+            <div class="ds-ops">
+              <span class="op-tag">Push O(1)</span>
+              <span class="op-tag">Pop O(1)</span>
+              <span class="op-tag">LIFO</span>
+            </div>
+          </div>
+
+          <div class="ds-card" style="--c:#10b981">
+            <div class="ds-icon">🚋</div>
+            <h3>Queue (Transfers)</h3>
+            <p>Pending transfers are queued using a <b>Queue</b> structure following FIFO order.</p>
+            <div class="ds-visual" id="queue-visual"></div>
+            <div class="ds-ops">
+              <span class="op-tag">Enqueue O(1)</span>
+              <span class="op-tag">Dequeue O(1)</span>
+              <span class="op-tag">FIFO</span>
+            </div>
+          </div>
+
+          <div class="ds-card" style="--c:#f43f5e">
+            <div class="ds-icon">🌳</div>
+            <h3>BST (Accounts)</h3>
+            <p>Accounts are indexed in a <b>Binary Search Tree</b> for O(log n) search by account number.</p>
+            <div class="ds-visual" id="bst-visual"></div>
+            <div class="ds-ops">
+              <span class="op-tag">Insert O(log n)</span>
+              <span class="op-tag">Search O(log n)</span>
+            </div>
+          </div>
+
+          <div class="ds-card" style="--c:#0ea5e9">
+            <div class="ds-icon">📦</div>
+            <h3>Hash Map (Lookup)</h3>
+            <p>A <b>JavaScript Object</b> (hash map) maps account numbers to account objects for O(1) lookup.</p>
+            <div class="ds-visual" id="hash-visual"></div>
+            <div class="ds-ops">
+              <span class="op-tag">Insert O(1)</span>
+              <span class="op-tag">Lookup O(1)</span>
+            </div>
+          </div>
+
+          <div class="ds-card" style="--c:#a855f7">
+            <div class="ds-icon">🔀</div>
+            <h3>Merge Sort</h3>
+            <p><b>Merge Sort</b> (O(n log n)) is used to sort accounts by balance or name for analytics.</p>
+            <div class="ds-visual" id="merge-visual">
+              <div class="merge-anim" id="merge-anim"></div>
+            </div>
+            <div class="ds-ops">
+              <span class="op-tag">O(n log n)</span>
+              <span class="op-tag">Stable Sort</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header"><h3 id="modal-title"></h3><button onclick="closeModal()">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="bank.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
